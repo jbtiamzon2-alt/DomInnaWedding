@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Johainna & Dominic Family Feud</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@700&display=swap');
+
+        body {
+            margin: 0;
+            background-color: #0d1b54;
+            font-family: 'Roboto', sans-serif;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* --- INTRO SCREEN --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0d1b54 0%, #1a3275 100%);
+            z-index: 2000; /* Above everything */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out;
+        }
+
+        #intro-screen h1 {
+            font-size: 8rem;
+            color: #f8b500;
+            text-shadow: 0 0 30px rgba(248, 181, 0, 0.5);
+            margin-bottom: 0;
+            line-height: 1;
+        }
+
+        #intro-screen h2 {
+            font-family: 'Roboto', sans-serif;
+            font-size: 2.5rem;
+            margin-top: 10px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        #intro-screen .hashtag {
+            margin-top: 20px;
+            font-style: italic;
+            opacity: 0.7;
+            font-size: 1.2rem;
+        }
+
+        #intro-screen .start-prompt {
+            margin-top: 50px;
+            font-size: 1.5rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+        /* --- MAIN GAME UI (Hidden Initially via JS if needed, but z-index covers it) --- */
+
+        /* Header */
+        #header {
+            background: linear-gradient(180deg, #fceabb 0%, #f8b500 100%);
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            border-bottom: 5px solid #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: 'Anton', sans-serif;
+            font-size: 3rem;
+            color: #0d1b54;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #subtitle {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Game Board */
+        #game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 40px;
+            width: 80%;
+            max-width: 1000px;
+        }
+
+        .answer-row {
+            display: flex;
+            height: 80px;
+            border: 3px solid white;
+            border-radius: 50px;
+            background: linear-gradient(180deg, #2b4c99 0%, #0d1b54 100%);
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #3d6cb9 0%, #1e3c72 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            backface-visibility: hidden;
+        }
+
+        .cover-num {
+            background: #0d1b54;
+            color: #f8b500;
+            border: 2px solid #f8b500;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-family: 'Anton', sans-serif;
+        }
+
+        .answer-text {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            padding-left: 30px;
+            font-size: 2rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px black;
+        }
+
+        .answer-score {
+            width: 100px;
+            background: #fff;
+            color: #0d1b54;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Anton', sans-serif;
+            font-size: 2.5rem;
+            border-left: 3px solid #0d1b54;
+        }
+
+        .revealed .cover {
+            transform: rotateX(90deg) translateY(-100px);
+            opacity: 0;
+        }
+
+        /* Scoreboard */
+        #scoreboard {
+            position: absolute;
+            bottom: 30px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .team-score {
+            background: rgba(0,0,0,0.6);
+            border: 4px solid #555; 
+            padding: 15px 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+
+        .team-name {
+            display: block;
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            font-family: 'Anton', sans-serif;
+        }
+
+        .points {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* ACTIVE TURN STYLING */
+        .active-turn {
+            border-color: #f8b500;
+            background: rgba(13, 27, 84, 0.9);
+            box-shadow: 0 0 20px #f8b500;
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        .active-turn .team-name {
+            color: #f8b500;
+        }
+
+        /* Strike Overlay */
+        #strike-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .red-x {
+            color: #ff0000;
+            font-family: 'Anton', sans-serif;
+            font-size: 25rem;
+            text-shadow: 0 0 20px white;
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        #controls-hint {
+            position: absolute;
+            bottom: 5px;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <h1>FAMILY FEUD</h1>
+        <h2>Johainna & Dominic</h2>
+        <div class="hashtag">#InnaLifetimeWithDom</div>
+        <div class="start-prompt">PRESS SPACEBAR TO START</div>
+    </div>
+
+    <div id="header">
+        <h1 id="question-text">Question</h1>
+        <div id="subtitle">Wedding Edition</div>
+    </div>
+
+    <div id="game-board"></div>
+
+    <div id="scoreboard">
+        <div class="team-score" id="score-bride">
+            <span class="team-name">TEAM BRIDE</span>
+            <span class="points" id="points-bride">0</span>
+        </div>
+        <div class="team-score" id="score-groom">
+            <span class="team-name">TEAM GROOM</span>
+            <span class="points" id="points-groom">0</span>
+        </div>
+    </div>
+
+    <div id="strike-overlay">
+        <div class="red-x">X</div>
+    </div>
+
+    <div id="controls-hint">
+        <b>Turn:</b> B (Bride) / G (Groom) / N (None) <br>
+        <b>Game:</b> 1-4 (Reveal) | X (Strike) | Space (Next)
+    </div>
+
+<script>
+    const rounds = [
+        {
+            question: "Anong ginagawa ni Dom para mapasaya si Inna bago matulog?",
+            answers: [
+                { text: "Pinagluluto", points: 100 },
+                { text: "Hug / Lambing", points: 80 },
+                { text: "Massage", points: 50 },
+                { text: "Kiss", points: 20 }
+            ]
+        },
+        {
+            question: "Ano ang paboritong pagkain ni Inna?",
+            answers: [
+                { text: "Ramen", points: 100 },
+                { text: "Seafood", points: 80 },
+                { text: "Sushi / Maki", points: 50 },
+                { text: "Pizza", points: 20 }
+            ]
+        },
+        {
+            question: "Ano ang pinaka-naa-appreciate ni Inna sa ginagawa ni Dom?",
+            answers: [
+                { text: "Supportive", points: 100 },
+                { text: "Hatid-Sundo", points: 80 },
+                { text: "Basura Duty", points: 50 },
+                { text: "Cleaning", points: 20 }
+            ]
+        }
+    ];
+
+    let currentRoundIndex = 0;
+    let scores = { bride: 0, groom: 0 };
+    let activeTeam = null; 
+    let isStrikeActive = false;
+    let gameStarted = false; // New variable to track intro screen
+
+    const boardEl = document.getElementById('game-board');
+    const questionEl = document.getElementById('question-text');
+    const strikeOverlay = document.getElementById('strike-overlay');
+    const scoreBrideEl = document.getElementById('score-bride');
+    const scoreGroomEl = document.getElementById('score-groom');
+    const introScreen = document.getElementById('intro-screen');
+
+    function renderRound() {
+        boardEl.innerHTML = '';
+        
+        if (currentRoundIndex >= rounds.length) {
+            questionEl.innerText = "CONGRATULATIONS!";
+            boardEl.innerHTML = '<h2 style="text-align:center; font-size:3rem; margin-top:50px;">GAME OVER</h2>';
+            return;
+        }
+
+        const roundData = rounds[currentRoundIndex];
+        questionEl.innerText = roundData.question;
+
+        roundData.answers.forEach((ans, index) => {
+            const row = document.createElement('div');
+            row.className = 'answer-row';
+            row.id = `row-${index + 1}`;
+            row.dataset.points = ans.points; 
+            
+            row.innerHTML = `
+                <div class="cover">
+                    <div class="cover-num">${index + 1}</div>
+                </div>
+                <div class="answer-text">${ans.text}</div>
+                <div class="answer-score">${ans.points}</div>
+            `;
+            boardEl.appendChild(row);
+        });
+    }
+
+    function setActiveTeam(team) {
+        activeTeam = team;
+        
+        scoreBrideEl.classList.remove('active-turn');
+        scoreGroomEl.classList.remove('active-turn');
+
+        if (team === 'bride') scoreBrideEl.classList.add('active-turn');
+        if (team === 'groom') scoreGroomEl.classList.add('active-turn');
+    }
+
+    function revealAnswer(number) {
+        if (!gameStarted) return; // Disable keys during intro
+        const row = document.getElementById(`row-${number}`);
+        
+        if (row && !row.classList.contains('revealed')) {
+            row.classList.add('revealed');
+            const points = parseInt(row.dataset.points);
+
+            if (activeTeam) {
+                scores[activeTeam] += points;
+                updateScoreDisplay();
+            }
+        }
+    }
+
+    function updateScoreDisplay() {
+        document.getElementById('points-bride').innerText = scores.bride;
+        document.getElementById('points-groom').innerText = scores.groom;
+    }
+
+    function triggerStrike() {
+        if (isStrikeActive || !gameStarted) return;
+        isStrikeActive = true;
+        strikeOverlay.style.display = 'flex';
+        setTimeout(() => {
+            strikeOverlay.style.display = 'none';
+            isStrikeActive = false;
+        }, 1500);
+    }
+
+    // --- KEYBOARD CONTROLS ---
+    document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+
+        // START GAME LOGIC (SPACEBAR)
+        if (e.code === 'Space') {
+            if (!gameStarted) {
+                // If game hasn't started, Space starts it (hides intro)
+                gameStarted = true;
+                introScreen.style.opacity = '0';
+                setTimeout(() => {
+                    introScreen.style.display = 'none';
+                }, 800);
+            } else {
+                // If game IS started, Space moves to next round
+                currentRoundIndex++;
+                renderRound();
+            }
+            return;
+        }
+
+        // Only allow other controls if game has started
+        if (!gameStarted) return;
+
+        // Set Active Team
+        if (key === 'B') setActiveTeam('bride');
+        if (key === 'G') setActiveTeam('groom');
+        if (key === 'N') setActiveTeam(null);
+
+        // Reveal Answers
+        if (['1', '2', '3', '4'].includes(key)) {
+            revealAnswer(key);
+        }
+
+        // Strike
+        if (key === 'X') triggerStrike();
+    });
+
+    // Initial Render (Behind the intro screen)
+    renderRound();
+
+</script>
+</body>
+</html>
